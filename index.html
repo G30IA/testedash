@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise de Carteira | Raíssa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard de Avaliação - CS Pleno</h1>
+                <p class="text-gray-500 mt-1">Análise de Churn da Carteira da Raíssa (Abril - Julho 2026)</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex space-x-3">
+                <span class="px-4 py-2 bg-red-50 text-red-700 rounded-lg text-sm font-semibold border border-red-100">
+                    Volume de Risco Crítico
+                </span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-red-500">
+                <p class="text-sm font-medium text-gray-500 mb-1">Total de Perdas (4 Meses)</p>
+                <p class="text-3xl font-bold text-gray-800">26</p>
+                <p class="text-xs text-red-500 mt-2">▲ Foco no Plano de Ação</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm font-medium text-gray-500 mb-1">Pico de Cancelamentos</p>
+                <p class="text-3xl font-bold text-gray-800">Maio</p>
+                <p class="text-xs text-gray-500 mt-2">10 clientes perdidos</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-yellow-500">
+                <p class="text-sm font-medium text-gray-500 mb-1">Perda de Contas Tier A</p>
+                <p class="text-3xl font-bold text-gray-800">4</p>
+                <p class="text-xs text-yellow-600 mt-2">Estoques maiores que 50 carros</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm font-medium text-gray-500 mb-1">Média Mensal</p>
+                <p class="text-3xl font-bold text-gray-800">6.5</p>
+                <p class="text-xs text-gray-500 mt-2">Churns por Mês</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Volume de Perdas por Mês</h2>
+                <div class="relative h-64">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Perfil dos Clientes Perdidos (Tamanho do Estoque)</h2>
+                <div class="relative h-64 flex justify-center">
+                    <canvas id="tierChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800">Atenção Crítica: Key Accounts Perdidas (Plano de Ação)</h2>
+                <p class="text-sm text-gray-500 mt-1">Clientes de alto volume que deveriam ter tido monitoramento preventivo (Pleno).</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-600">
+                    <thead class="bg-gray-50 text-gray-700 uppercase font-semibold text-xs">
+                        <tr>
+                            <th class="px-6 py-4">Cliente / Loja</th>
+                            <th class="px-6 py-4">Data da Perda</th>
+                            <th class="px-6 py-4">Tamanho do Estoque</th>
+                            <th class="px-6 py-4">Meses de Casa (Aprox.)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-medium text-gray-900">Tiago Carrijo | Okei Veículos</td>
+                            <td class="px-6 py-4 text-red-600 font-medium">25 de Maio</td>
+                            <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 rounded-md font-medium">110 carros</span></td>
+                            <td class="px-6 py-4">1 mês (Falha no Onboarding)</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-medium text-gray-900">Francisco | FERNANDO MOTOS</td>
+                            <td class="px-6 py-4 text-red-600 font-medium">27 de Maio</td>
+                            <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 rounded-md font-medium">70 carros/motos</span></td>
+                            <td class="px-6 py-4">5 meses</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-medium text-gray-900">Tercio Conserva | Brasil Seminovos</td>
+                            <td class="px-6 py-4 text-red-600 font-medium">11 de Junho</td>
+                            <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 rounded-md font-medium">60 carros</span></td>
+                            <td class="px-6 py-4">8 meses</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-medium text-gray-900">João Vitor I PlanAuto Seminovos</td>
+                            <td class="px-6 py-4 text-red-600 font-medium">01 de Julho</td>
+                            <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-50 text-blue-700 rounded-md font-medium">60 carros</span></td>
+                            <td class="px-6 py-4">7 meses</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from the previous Python analysis
+        const monthlyData = {
+            labels: ['Abril', 'Maio', 'Junho', 'Julho'],
+            datasets: [{
+                label: 'Clientes Perdidos',
+                data: [5, 10, 6, 5],
+                backgroundColor: 'rgba(239, 68, 68, 0.2)', // Red
+                borderColor: 'rgba(239, 68, 68, 1)',
+                borderWidth: 2,
+                borderRadius: 4,
+                tension: 0.3,
+                fill: true
+            }]
+        };
+
+        const tierData = {
+            labels: ['Pequeno (1-20 carros)', 'Médio (21-50 carros)', 'Grande (50+ carros)', 'Dados Faltantes (0/Nulo)'],
+            datasets: [{
+                data: [6, 8, 4, 8],
+                backgroundColor: [
+                    '#93C5FD', // Blue 300
+                    '#3B82F6', // Blue 500
+                    '#1E3A8A', // Blue 900
+                    '#D1D5DB'  // Gray 300
+                ],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        };
+
+        // Monthly Chart Configuration
+        const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctxMonthly, {
+            type: 'line',
+            data: monthlyData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, suggestedMax: 12, ticks: { stepSize: 2 } }
+                }
+            }
+        });
+
+        // Tier Chart Configuration
+        const ctxTier = document.getElementById('tierChart').getContext('2d');
+        new Chart(ctxTier, {
+            type: 'doughnut',
+            data: tierData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                },
+                cutout: '65%'
+            }
+        });
+    </script>
+</body>
+</html>
